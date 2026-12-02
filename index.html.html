@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bhakti :) — Communication Design Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* 1. THEME VARIABLES & BASE RESET */
+    :root {
+      --white: #ffffff;
+      --blue: #C5DFEC;
+      --ink: #1e2022;
+      --muted: #7b828a;
+      --grid: rgba(154, 196, 224, 0.36);
+      --border: 1.9px solid var(--ink);
+      --shadow: 0 8px 24px rgba(30, 32, 34, 0.05);
+      --shadow-hover: 0 14px 30px rgba(154, 196, 224, 0.35);
+      --sans: 'Plus Jakarta Sans', sans-serif;
+      --mono: 'Space Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--white);
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Locked stationary drafting-board grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: var(--white);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: center top;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      margin-bottom: 14px;
+      font: 0.92rem var(--mono);
+      color: var(--muted);
+    }
+
+    /* 2. SHARED INTERACTIVE CARDS & PILLS */
+    .card,
+    .pill {
+      background: var(--white);
+      border: var(--border);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      transition: background-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .card { border-radius: 18px; }
+
+    .card:hover,
+    .pill:hover {
+      background: var(--blue);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-5px);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 34px;
+      border-radius: 999px;
+      font: 1rem var(--mono);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill:hover { transform: translateY(-4px) scale(1.03); }
+
+    /* Small pill buttons (sticky nav, interests, modal controls) */
+    .mini-pill {
+      background: var(--white);
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      font-family: var(--mono);
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.22s ease, transform 0.2s ease;
+    }
+
+    .mini-pill:hover,
+    .mini-pill:focus-visible {
+      background: var(--blue);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    /* 3. CUSTOM CURSOR RING (DESKTOP ONLY) */
+    .cursor-ring {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.22s ease, height 0.22s ease, background-color 0.22s ease;
+    }
+
+    .cursor-ring.is-hovering {
+      width: 52px;
+      height: 52px;
+      background: rgba(197, 223, 236, 0.32);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cursor-ring { display: block; }
+    }
+
+    /* 4. STICKY NAVIGATION */
+    .sticky-nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -130%);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 10px 22px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sticky-nav.visible { transform: translate(-50%, 0); }
+
+    .nav-brand {
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links { display: flex; gap: 10px; }
+    .nav-links .mini-pill { padding: 5px 14px; font-size: 0.78rem; }
+
+    /* 5. HERO & FLOATING ORBITAL PILLS */
+    .hero,
+    .connect-footer {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 24px;
+    }
+
+    .hero { min-height: 94vh; }
+    .connect-footer { min-height: 76vh; padding-bottom: 100px; }
+
+    .hero-center,
+    .thank-you-wrap { position: relative; z-index: 2; user-select: none; }
+    .thank-you-wrap { text-align: right; }
+
+    .kicker {
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .big-title {
+      font-size: clamp(3.5rem, 9.2vw, 6.8rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+    }
+
+    .smile {
+      display: inline-block;
+      margin-left: 0.05em;
+    }
+
+    .big-title:hover .smile,
+    .nav-brand:hover .smile {
+      animation: wiggle 0.65s ease-in-out;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0) scale(1); }
+      25% { transform: rotate(16deg) scale(1.14); }
+      55% { transform: rotate(-12deg) scale(1.12); }
+      80% { transform: rotate(8deg) scale(1.06); }
+    }
+
+    /* Continuous floating positions & drift paths */
+    .float-wrap { position: absolute; z-index: 3; }
+    .float-wrap:hover { animation-play-state: paused; }
+
+    .pos-about    { top: 18%; left: 23%;  animation: driftA 7.4s ease-in-out infinite; }
+    .pos-projects { bottom: 24%; right: 20%; animation: driftB 8.2s ease-in-out infinite; }
+    .pos-connect  { bottom: 15%; left: 17%;  animation: driftA 6.8s ease-in-out infinite reverse; }
+    .pos-email    { top: 18%; left: 28%;  animation: driftB 7.8s ease-in-out infinite reverse; }
+    .pos-insta    { top: 26%; right: 20%; animation: driftA 8.6s ease-in-out infinite; }
+    .pos-linkedin { bottom: 18%; left: 24%;  animation: driftB 7.2s ease-in-out infinite reverse; }
+
+    @keyframes driftA {
+      0%, 100% { transform: translate(0, 0); }
+      35% { transform: translate(10px, -12px); }
+      70% { transform: translate(-8px, -4px); }
+    }
+
+    @keyframes driftB {
+      0%, 100% { transform: translate(0, 0); }
+      35% { transform: translate(-11px, -10px); }
+      70% { transform: translate(9px, 7px); }
+    }
+
+    /* 6. ABOUT BENTO GRID */
+    .about-section { padding: 72px 0 96px; }
+
+    .about-row {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .about-row.top { margin-bottom: 24px; min-height: 390px; }
+
+    .bio-box {
+      padding: 36px 38px;
+      font: 1.02rem/1.84 var(--mono);
+      display: flex;
+      align-items: center;
+    }
+
+    .portrait-card {
+      position: relative;
+      min-height: 390px;
+      border-radius: 18px;
+      border: var(--border);
+      background: var(--white);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .portrait-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .portrait-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .bento-card {
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .beyond-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .beyond-grid .mini-pill { padding: 11px 16px; font-size: 0.9rem; }
+
+    .beyond-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(30, 32, 34, 0.25);
+      font: 0.83rem/1.5 var(--mono);
+      min-height: 44px;
+    }
+
+    .exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 6px;
+      font-family: var(--mono);
+    }
+
+    .exp-list h4 { font-size: 0.93rem; margin-bottom: 3px; }
+    .exp-list p  { font-size: 0.86rem; color: #3a3e42; line-height: 1.55; }
+
+    /* 7. PROJECTS GRID */
+    .projects-section { padding: 56px 0 110px; }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 10px;
+    }
+
+    .project-card {
+      aspect-ratio: 1;
+      position: relative;
+      border-radius: 20px;
+      border: var(--border);
+      background: var(--white);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 36px rgba(30, 32, 34, 0.12);
+    }
+
+    .project-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease, filter 0.35s ease;
+    }
+
+    .project-card:hover img {
+      transform: scale(1.06);
+      filter: blur(3px) brightness(0.92);
+    }
+
+    .project-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: rgba(197, 223, 236, 0.84);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .project-card:hover .project-overlay,
+    .project-card:focus-visible .project-overlay { opacity: 1; }
+
+    .project-overlay h3 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+
+    .project-overlay span {
+      margin-top: 10px;
+      padding: 5px 14px;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      font: 0.78rem var(--mono);
+    }
+
+    /* 8. CASE STUDY MODAL, LIGHTBOX & TOAST */
+    .overlay-layer {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay-layer.open { opacity: 1; pointer-events: auto; }
+
+    .modal-backdrop {
+      z-index: 1200;
+      background: rgba(30, 32, 34, 0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 32px;
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      background-color: var(--white);
+      background-image:
+        linear-gradient(to right, rgba(154, 196, 224, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(154, 196, 224, 0.24) 1px, transparent 1px);
+      background-size: 28px 28px;
+      transform: translateY(18px) scale(0.98);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-sheet { transform: none; }
+
+    .modal-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .modal-controls { display: flex; gap: 10px; }
+    .modal-controls .mini-pill { padding: 7px 16px; font-size: 0.85rem; }
+
+    .modal-header {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .modal-title { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .modal-tags span {
+      padding: 4px 12px;
+      background: var(--blue);
+      border: 1.4px solid var(--ink);
+      border-radius: 999px;
+      font: 0.76rem var(--mono);
+    }
+
+    .modal-desc {
+      padding: 20px 22px;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 16px;
+      font: 0.88rem/1.7 var(--mono);
+    }
+
+    .modal-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .modal-figure {
+      background: var(--white);
+      border: var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .modal-figure img {
+      width: 100%;
+      height: 310px;
+      object-fit: contain;
+      background: #f7fafc;
+      padding: 8px;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .modal-figure:hover img { transform: scale(1.03); }
+
+    .modal-figure figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-top: 1.5px solid var(--ink);
+      font: 0.78rem var(--mono);
+    }
+
+    .lightbox { z-index: 1500; background: rgba(20, 22, 24, 0.9); cursor: zoom-out; }
+    .lightbox img { max-width: 94vw; max-height: 90vh; border-radius: 12px; border: 2px solid var(--white); }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translate(-50%, 90px);
+      padding: 11px 24px;
+      background: var(--blue);
+      border: var(--border);
+      border-radius: 999px;
+      font: 0.86rem var(--mono);
+      box-shadow: var(--shadow);
+      z-index: 1600;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show { transform: translate(-50%, 0); }
+
+    /* 9. RESPONSIVE BREAKPOINTS */
+    @media (max-width: 900px) {
+      .about-row, .modal-header { grid-template-columns: 1fr; }
+      .about-row.top { min-height: auto; }
+      .portrait-card { max-width: 340px; width: 100%; min-height: 410px; }
+      .projects-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+      .pos-about { top: 14%; left: 10%; }
+      .pos-projects { bottom: 20%; right: 10%; }
+      .pos-connect { bottom: 11%; left: 12%; }
+    }
+
+    @media (max-width: 580px) {
+      .projects-grid { grid-template-columns: 1fr; }
+      .hero { min-height: 85vh; gap: 28px; }
+      .connect-footer { min-height: 68vh; }
+      .float-wrap { position: static; }
+      .pill-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+      .sticky-nav { width: calc(100% - 24px); justify-content: space-between; padding: 8px 14px; }
+      .nav-links .mini-pill { padding: 4px 10px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- STICKY NAVIGATION -->
+  <nav class="sticky-nav" id="stickyNav">
+    <a href="#top" class="nav-brand">bhakti <span class="smile">:)</span></a>
+    <div class="nav-links">
+      <a href="#about" class="mini-pill">about me</a>
+      <a href="#projects" class="mini-pill">projects</a>
+      <a href="#connect" class="mini-pill">connect</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="hero-center">
+      <p class="kicker">hello myself</p>
+      <h1 class="big-title">bhakti<span class="smile">:)</span></h1>
+    </div>
+
+    <div class="pill-group">
+      <div class="float-wrap pos-about" data-parallax="0.03"><a href="#about" class="pill">about me</a></div>
+      <div class="float-wrap pos-projects" data-parallax="-0.035"><a href="#projects" class="pill">projects</a></div>
+      <div class="float-wrap pos-connect" data-parallax="0.025"><a href="#connect" class="pill">connect</a></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ABOUT SECTION -->
+    <section class="about-section" id="about">
+      <div class="container">
+        <span class="section-tag">( about me )</span>
+
+        <div class="about-row top">
+          <div class="card bio-box">
+            <p>
+              I'm a second-year Communication Design student, exploring, experimenting and figuring things out as I go. I enjoy trying out different styles, playing around with ideas and taking on things that push me out of my comfort zone. I like seeing how a simple thought can turn into something unexpected, and there's always something new to learn along the way. I'm here to keep making things, trying out ideas and learning as I go.
+            </p>
+          </div>
+
+          <div class="portrait-card">
+            <img src="bhakti image.jpeg" alt="Portrait of Bhakti" />
+          </div>
+        </div>
+
+        <div class="about-row">
+          <div class="card bento-card">
+            <div>
+              <span class="section-tag">( me beyond design )</span>
+              <div class="beyond-grid" id="beyondGrid">
+                <button type="button" class="mini-pill" data-note="Comfort rewatches, visual storytelling, and dissecting title sequences.">movies</button>
+                <button type="button" class="mini-pill" data-note="Co-op chaos, puzzle mechanics, and late-night board game sessions.">games</button>
+                <button type="button" class="mini-pill" data-note="Hand-lettering experiments, sketching observations, and collecting print ephemera.">hobbies</button>
+                <button type="button" class="mini-pill" data-note="Slow mornings, gallery walks, and hunting down cozy Mumbai cafes.">weekends</button>
+                <button type="button" class="mini-pill" data-note="Iced pour-overs and hazelnut lattes fueling every late studio sprint.">coffee</button>
+                <button type="button" class="mini-pill" data-note="Observing everyday conversations, quirks, and stories that spark design ideas.">people</button>
+              </div>
+            </div>
+            <p class="beyond-note" id="beyondNote">
+              Hover over any pill above to see what keeps me inspired outside studio hours.
+            </p>
+          </div>
+
+          <div class="card bento-card">
+            <div>
+              <span class="section-tag">( work experience )</span>
+              <div class="exp-list">
+                <div>
+                  <h4>Graphic Design Intern — House of Saas</h4>
+                  <p>Created brand visuals, social campaigns, and event collaterals with cohesive typography and layout systems.</p>
+                </div>
+                <div>
+                  <h4>Freelance Graphic Designer</h4>
+                  <p>GlobeSecure, Madhav Creations &amp; Independent Projects — packaging, print identity, and custom illustrations.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS SECTION -->
+    <section class="projects-section" id="projects">
+      <div class="container">
+        <span class="section-tag">( projects )</span>
+
+        <div class="projects-grid">
+          <article class="project-card" tabindex="0">
+            <img src="seasons cover.jpg" alt="SEASONS Recipe Cards" />
+            <div class="project-overlay"><h3>information design</h3><span>seasons recipe cards →</span></div>
+          </article>
+
+          <article class="project-card" tabindex="0">
+            <img src="poster 1 imaging copy.png" alt="It Was Always Us Theatre Poster" />
+            <div class="project-overlay"><h3>event branding</h3><span>it was always us →</span></div>
+          </article>
+
+          <article class="project-card" tabindex="0">
+            <img src="milo 1.jpg" alt="Milo Brand Redesign" />
+            <div class="project-overlay"><h3>brand redesign</h3><span>nestlé milo →</span></div>
+          </article>
+
+          <article class="project-card" tabindex="0">
+            <img src="4.png" alt="Shocked Typography Poster" />
+            <div class="project-overlay"><h3>poster design</h3><span>exploring typography →</span></div>
+          </article>
+
+          <article class="project-card" tabindex="0">
+            <img src="KAY BEUATY copy.png" alt="Kay Beauty Print Advertisement" />
+            <div class="project-overlay"><h3>advertisement design</h3><span>kay beauty →</span></div>
+          </article>
+
+          <article class="project-card" tabindex="0">
+            <img src="miraya cover.jpeg" alt="Miraya's Fancy Birthday Storybook" />
+            <div class="project-overlay"><h3>children's storybook</h3><span>miraya's fancy birthday →</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONNECT FOOTER -->
+  <footer class="connect-footer" id="connect">
+    <div class="thank-you-wrap">
+      <h2 class="big-title">thank you</h2>
+      <p class="kicker">for visiting</p>
+    </div>
+
+    <div class="pill-group">
+      <div class="float-wrap pos-email" data-parallax="-0.03">
+        <button type="button" class="pill" id="copyEmailBtn">email</button>
+      </div>
+      <div class="float-wrap pos-insta" data-parallax="0.035">
+        <a href="https://www.instagram.com/bhaktisawnadesign?obrf=MXBidmRkeWFtaHh6Yw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="pill">instagram</a>
+      </div>
+      <div class="float-wrap pos-linkedin" data-parallax="-0.025">
+        <a href="https://www.linkedin.com/in/bhakti-sawna-4554b7296/" target="_blank" rel="noopener noreferrer" class="pill">linkedin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CASE STUDY MODAL -->
+  <div class="overlay-layer modal-backdrop" id="projectModal">
+    <div class="modal-sheet">
+      <div class="modal-topbar">
+        <span class="section-tag" id="modalCategory" style="margin:0"></span>
+        <div class="modal-controls">
+          <button type="button" class="mini-pill" id="prevBtn">← prev</button>
+          <button type="button" class="mini-pill" id="nextBtn">next →</button>
+          <button type="button" class="mini-pill" id="closeBtn">close ✕</button>
+        </div>
+      </div>
+
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <div class="modal-tags" id="modalTags"></div>
+        </div>
+        <div class="modal-desc" id="modalDesc"></div>
+      </div>
+
+      <div class="modal-gallery" id="modalGallery"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN IMAGE ZOOM -->
+  <div class="overlay-layer lightbox" id="lightbox">
+    <img src="" alt="Expanded artwork" id="lightboxImg" />
+  </div>
+
+  <div class="toast" id="toast">email copied to clipboard! (bhaktisawna@gmail.com)</div>
+
+  <script>
+    const EMAIL = 'bhaktisawna@gmail.com';
+
+    // 1. PROJECT DATA (Matches the 6 cards above in order)
+    const PROJECTS = [
+      {
+        category: '( information design — SEASONS )',
+        title: 'SEASONS — Foldable Recipe Cards',
+        tags: ['Editorial & Print', 'Information Design', '16 Vegetarian Recipes', '8 Global Cuisines'],
+        desc: 'SEASONS is a collection of foldable recipe cards inspired by the changing seasons. Each card brings together a main course and dessert from a different global cuisine, thoughtfully paired with seasonal ingredients and flavours. Pick a season, unfold a card and discover something new to cook, taste and enjoy.',
+        images: [
+          ['seasons spread 1.jpg', 'Outer Fold — Spring Italian'],
+          ['seasons spread 2.jpg', 'Inside Spread — Pesto Pasta & Tiramisu']
+        ]
+      },
+      {
+        category: '( event branding — IT WAS ALWAYS US )',
+        title: 'It Was Always Us — Theatre Production Identity',
+        tags: ['Event Branding', 'Stage Production', 'Typography', 'Print Collaterals'],
+        desc: 'A visual identity developed for a theatre event, carried across multiple touchpoints including posters, tickets, cards and promotional material. The design explores a minimal, emotion-led visual language through typography, thoughtful compositions, negative space and subtle visual details, keeping the entire collection cohesive while giving each piece its own purpose.',
+        images: [
+          ['poster 1 imaging copy.png', 'Primary Stage Production Poster'],
+          ['imaging poster 2 copy.png', 'Promotional Character & Mood Poster'],
+          ['Ticket imaging copy.png', 'Custom Theatre Admission Ticket']
+        ]
+      },
+      {
+        category: '( brand redesign — MILO )',
+        title: 'Nestlé Milo — Youthful Brand Redesign',
+        tags: ['Brand Identity', 'Packaging Mockup', 'Gen Z Refresh', 'Typography'],
+        desc: 'A youthful redesign of Nestlé Milo, retaining its iconic heritage shape and green palette while introducing expressive custom typography, fluid forms, and high-energy outdoor and merchandise applications tailored for a modern Gen Z audience.',
+        images: [
+          ['milo 1.jpg', 'Outdoor Storefront Blade Sign'],
+          ['milo poster.png', 'Campaign Poster — Energy to Go Further'],
+          ['milo cup.png', 'Expressive Typography Ceramic Mug']
+        ]
+      },
+      {
+        category: '( posters — EXPLORING TYPOGRAPHY )',
+        title: 'Emotions in Type — Expressive Poster Series',
+        tags: ['Custom Letterforms', 'Poster Series', 'Experimental Type', 'Visual Emotion'],
+        desc: 'An experimental typographic poster trilogy translating raw human reactions—Shocked, Scared, and Shyness—into bespoke letterform anatomy, rhythmic distortion, and contrasting vibrant color fields.',
+        images: [
+          ['4.png', 'Poster 01 — Shocked'],
+          ['5.png', 'Poster 02 — Scared'],
+          ['6.png', 'Poster 03 — Shyness']
+        ]
+      },
+      {
+        category: '( advertisement design — KAY BEAUTY )',
+        title: 'Kay Beauty — Print Magazine Campaign',
+        tags: ['Print Advertising', 'Art Direction', 'Layout Composition', 'Beauty Campaign'],
+        desc: "A creative magazine advertisement showcasing Kay Beauty's lip tint through a fresh, product-focused composition. Strawberry-inspired visuals, soft lighting and rich pink tones complement the product's berry shade, creating a playful yet premium aesthetic. The layout combines minimal typography with key product features to highlight its sheer tint, dewy texture and blendable formula.",
+        images: [
+          ['KAY BEUATY copy.png', 'Full-Page Magazine Spread — Why You’ll Love It']
+        ]
+      },
+      {
+        category: "( children's storybook — MIRAYA'S FANCY BIRTHDAY )",
+        title: "Miraya's Fancy Birthday — Illustrated Storybook",
+        tags: ['Character Illustration', 'Editorial Layout', 'Visual Storytelling', 'Print Book'],
+        desc: "An illustrated children's storybook centred around Princess Miraya, blending imaginative storytelling with colourful visuals. The book explores themes of gratitude, mindfulness and thoughtful choices through a gentle, engaging narrative.",
+        images: [
+          ['miraya cover.jpeg', 'Storybook Cover Illustration'],
+          ['miraya inside.jpeg', 'Illustrated Double-Page Story Spread']
+        ]
+      }
+    ];
+
+    // 2. STICKY NAV ON SCROLL
+    const stickyNav = document.getElementById('stickyNav');
+    window.addEventListener('scroll', () => stickyNav.classList.toggle('visible', window.scrollY > 360), { passive: true });
+
+    // 3. "ME BEYOND DESIGN" NOTE SWITCHER
+    const beyondNote = document.getElementById('beyondNote');
+    document.querySelectorAll('#beyondGrid button').forEach((btn) => {
+      const update = () => (beyondNote.textContent = btn.dataset.note);
+      btn.addEventListener('mouseenter', update);
+      btn.addEventListener('focus', update);
+      btn.addEventListener('click', update);
+    });
+
+    // 4. PROJECT MODAL & IMAGE LIGHTBOX
+    const modal = document.getElementById('projectModal');
+    const lightbox = document.getElementById('lightbox');
+    let currentIndex = 0;
+
+    function openProject(i) {
+      currentIndex = (i + PROJECTS.length) % PROJECTS.length;
+      const p = PROJECTS[currentIndex];
+
+      document.getElementById('modalCategory').textContent = p.category;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalDesc').textContent = p.desc;
+      document.getElementById('modalTags').innerHTML = p.tags.map((t) => `<span>${t}</span>`).join('');
+      document.getElementById('modalGallery').innerHTML = p.images
+        .map(([src, caption]) => `
+          <figure class="modal-figure" onclick="openLightbox('${src}')">
+            <img src="${src}" alt="${caption}" loading="lazy" />
+            <figcaption><span>${caption}</span><span>zoom +</span></figcaption>
+          </figure>
+        `)
+        .join('');
+
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      lightbox.classList.add('open');
+    }
+
+    document.querySelectorAll('.project-card').forEach((card, i) => {
+      card.addEventListener('click', () => openProject(i));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProject(i); }
+      });
+    });
+
+    document.getElementById('closeBtn').onclick = closeModal;
+    document.getElementById('prevBtn').onclick = () => openProject(currentIndex - 1);
+    document.getElementById('nextBtn').onclick = () => openProject(currentIndex + 1);
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    lightbox.onclick = () => lightbox.classList.remove('open');
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('open') && e.key === 'Escape') return lightbox.classList.remove('open');
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowRight') openProject(currentIndex + 1);
+      if (e.key === 'ArrowLeft') openProject(currentIndex - 1);
+    });
+
+    // 5. COPY EMAIL TOAST
+    let toastTimer;
+    document.getElementById('copyEmailBtn').onclick = async () => {
+      try { await navigator.clipboard.writeText(EMAIL); } catch (_) {}
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    };
+
+    // 6. DESKTOP CURSOR RING & PILL PARALLAX
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const ring = document.getElementById('cursorRing');
+      const floaters = document.querySelectorAll('.float-wrap');
+
+      document.addEventListener('mousemove', (e) => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top = e.clientY + 'px';
+
+        const dx = e.clientX - window.innerWidth / 2;
+        const dy = e.clientY - window.innerHeight / 2;
+        floaters.forEach((el) => {
+          const speed = Number(el.dataset.parallax);
+          el.style.marginLeft = dx * speed + 'px';
+          el.style.marginTop = dy * speed + 'px';
+        });
+      }, { passive: true });
+
+      document.addEventListener('mouseover', (e) => {
+        ring.classList.toggle('is-hovering', !!e.target.closest('a, button, .project-card, .card, .portrait-card, .modal-figure'));
+      });
+    }
+  </script>
+</body>
+</html>
